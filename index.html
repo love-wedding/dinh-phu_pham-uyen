@@ -20,7 +20,7 @@
         href="https://hilo.id.vn/images/phu_uyen.jpeg"
         sizes="16x16" />
 
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style type="text/css">
         * {
             margin: 0;
@@ -14534,6 +14534,30 @@
         }
     </style>
 
+    <style>
+        <style>
+#toast-success {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .35s ease;
+    z-index: 999999;
+}
+#toast-success.show {
+    opacity: 1;
+    bottom: 35px;
+}
+</style>
+    </style>
+
     <script type="text/javascript">
         // Generate external id for pixel tracking
         window.getPixelExternalID = () => (() => {
@@ -16125,6 +16149,7 @@
             </div>
         </div>
     </div>
+    <div id="toast-success"></div>
     <div id="popup-backdrop" class="popup-backdrop full-width full-height d-none"></div>
     <div id="lightbox" class="lightbox-backdrop full-width full-height d-none"></div>
     <div id="login-popup" class="login-popup-wrapper">
@@ -16210,14 +16235,120 @@
         }
     </script>
 
+<script>
+(function(){
+    const originalFetch = window.fetch;
+
+    window.fetch = function(...args) {
+        const url = args[0];
+
+        // Nếu request là create_form_data → tắt alert tạm thời
+        let disabled = false;
+        if (typeof url === "string" && url.includes("create_form_data")) {
+            disabled = true;
+            window._realAlert = window.alert;
+            window.alert = function(){}; // tắt alert
+        }
+
+        return originalFetch.apply(this, args).finally(() => {
+            // Bật lại alert sau khi Webcake gửi xong
+            if (disabled) {
+                window.alert = window._realAlert;
+            }
+        });
+    };
+})();
+</script>
+
+
+<script>
+/* ======================================================
+    CHẶN SUBMIT CỦA WEBCAKE
+====================================================== */
+document.addEventListener("submit", function (e) {
+    if (e.target && e.target.id === "9ppmw9gy") return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+}, true);
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("9ppmw9gy");
+    const scriptURL = "https://script.google.com/macros/s/AKfycbzdVpxyKJQ8_vpytwHBnfOI20YxqqmlkHX4hhA3ELa1Xwkn6udG7M1uDbLZzyv9ckBxTQ/exec";
+
+    /* ======================================================
+        CLICK NÚT WEBCAKE → TỰ TRIGGER SUBMIT
+    ====================================================== */
+    document.addEventListener("click", function (e) {
+        if (e.target.closest("#w-gwfybvg1")) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            const ev = new Event("submit", { bubbles: true, cancelable: true });
+            form.dispatchEvent(ev);
+        }
+    }, true);
+
+    /* ======================================================
+        GỬI FORM LÊN GOOGLE SHEET
+    ====================================================== */
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const data = {
+            relation: document.getElementById("wi-lgs3c5vv")?.value || "",
+            message: document.getElementById("wi-95o7z0z6")?.value || "",
+            attend: document.querySelector("select[name='Bancothamdukhong']")?.value || "",
+            full_name: document.getElementById("wi-qjbp8h2i")?.value || ""
+        };
+
+        console.log("📌 DATA gửi lên Sheet:", data);
+
+        const formData = new FormData();
+        formData.append("relation", data.relation);
+        formData.append("message", data.message);
+        formData.append("attend", data.attend);
+        formData.append("full_name", data.full_name);
+
+        fetch(scriptURL, {
+            method: "POST",
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            console.log("📌 RESPONSE:", res);
+            form.reset();
+        })
+        .catch(err => console.error("❌ ERROR:", err));
+    });
+
+});
+</script>
 
 
 
+    <script type="text/javascript" src="./js/index.js"></script>
 
+    <script>
+    // Lưu alert gốc
+    window._realAlert = window.alert;
 
-    <script type="text/javascript" src="./js/2d260d55-0d9f-47dd-ad21-262cba2e7782.js"></script>
+    // Ghi đè alert chạy Swal
+    window.alert = function(msg) {
+        if (msg === "Gửi Lời Chúc Thành Công") {
+            Swal.fire({
+                title: "🎉 Gửi lời chúc thành công!",
+                text: "Cảm ơn bạn đã gửi lời chúc ❤️",
+                icon: "success",
+                confirmButtonText: "OK",
+            });
+            return;
+        }
 
-
+        // Các alert khác vẫn chạy như bình thường
+        window._realAlert(msg);
+    };
+    </script>
 <!-- 
     <script disable-devtool-auto url="https://www.wedinviteonline.asia/info"
         src='https://cdn.jsdelivr.net/npm/disable-devtool@latest/disable-devtool.min.js'></script> -->
